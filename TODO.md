@@ -249,6 +249,24 @@ supersedes the fixed-HTLC plan of 2026-10-30; see `docs/decisions.md` and
 - [ ] Prototype on testnet and obtain independent cryptographic and protocol review before mainnet use
 - [ ] Evaluate a BasicSwap-style integration and liquidity-provider interest; support a DEX only if it can preserve NULL's shielded-only policy
 
+## Post-quantum
+
+Research notes of 2026-12-09, not yet a decision: see
+[docs/post-quantum.md](docs/post-quantum.md). The main risks today are
+"harvest now, decrypt later" on published addresses and on P2P traffic;
+proof forgery and inflation need a quantum computer that does not exist yet.
+
+- [ ] Read ZIP 2005 (Orchard Quantum Recoverability) and ZIP 326 (Ironwood) in full; check their mainnet status and whether NULL's Poseidon note commitment changes the derivation
+- [ ] Step 1, no consensus change: hybrid X25519 + ML-KEM-768 Noise handshake for P2P, negotiated in the version handshake (check `snow` `hfs` mode, which may be pre-standard Kyber)
+- [ ] Step 1: confirm Caddy in front of `light.nullnet.sh` negotiates `X25519MLKEM768`
+- [ ] Step 2, hard fork: quantum-recoverable note randomness following ZIP 2005, for new notes; ship early while most supply is new
+- [ ] Step 2: per-pool value accounting (like ZIP 209) so a later migration has a checkable supply total
+- [ ] Step 2: wallets keep the seed / `sk` needed for recovery; document recovery for watch-only daemons and the offline dev-fund key
+- [ ] Step 3: explicit pool / note-type field so a post-quantum pool can sit beside the current one
+- [ ] Step 4: research a hash-based proof system (STARK/FRI), in-proof value balance and spend authority, hybrid ML-KEM note encryption; measure transaction size and light-wallet cost
+- [ ] Wallet guidance: a fresh diversified address per payer, because known addresses are readable after a quantum attack
+- [ ] Add the quantum findings to `docs/threat-model.md` once the plan is decided, and record the decision in `docs/decisions.md`
+
 ## Cross-platform
 
 - [x] Shared per-user data directory for `nulld`, `null-wallet-rpc`, and desktop on Linux, macOS, and Windows; `nulld run --in-memory` (2026-09-24)
